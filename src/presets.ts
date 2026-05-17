@@ -18,7 +18,7 @@ const stackPool = [
   'logos:tailwindcss-icon',
   'logos:html-5',
   'logos:css-3',
-  'logos:pnpm',
+  'logos:bun',
   'logos:git-icon',
   'logos:eslint',
   'logos:prettier',
@@ -112,7 +112,7 @@ export const presets: Record<Mode, Preset> = {
     rings: [
       [
         iconElement('logos:vitejs'),
-        iconElement('logos:pnpm'),
+        iconElement('logos:bun'),
         iconElement('logos:git-icon'),
         iconElement('logos:eslint'),
         iconElement('logos:prettier'),
