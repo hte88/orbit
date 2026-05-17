@@ -59,7 +59,7 @@ const letterBlock = (text: string): OrbitalElement => ({
   type: 'string',
   content: text,
   style: {
-    content: 'font-mono text-sm font-semibold text-neutral-800',
+    content: 'font-mono text-sm font-semibold text-stone-100',
   },
 })
 
@@ -94,7 +94,7 @@ export function makeCenterElement(mode: Mode, content: string): OrbitalElement {
     type: 'string',
     content,
     style: {
-      content: 'font-mono text-lg font-semibold text-neutral-800',
+      content: 'font-mono text-lg font-semibold text-stone-100',
     },
   }
 }
