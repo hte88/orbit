@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
             Open source · Vue 3
           </span>
           <a
-            href="https://github.com/hte88/orbit-component"
+            href="https://github.com/hte88/orbit"
             target="_blank"
             rel="noopener"
             class="text-[12px] text-[var(--color-ink-300)] hover:text-white transition-colors inline-flex items-center gap-1.5"

@@ -3,6 +3,14 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "homepage": "https://orbit-component.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hte88/orbit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hte88/orbit/issues"
+  },
   "packageManager": "bun@1.3.10",
   "engines": {
     "node": ">=22"
