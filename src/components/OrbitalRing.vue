@@ -1,48 +1,34 @@
 <script setup lang="ts">
-import { computed, ref, type PropType } from 'vue'
+import { computed, ref } from 'vue'
 import RingBorder from './RingBorder.vue'
 import OrbitalElement from './OrbitalElement.vue'
 import OrbitalWrapperElement from './OrbitalWrapperElement.vue'
-import type { OrbitalElement as OrbitalElementType } from '../types/orbit'
+import type { OrbitalElement as OrbitalElementShape } from '../types/orbit'
 import { useOrbitalSystem } from '../composables/orbital'
 
-const props = defineProps({
-  rings: {
-    type: Array as PropType<OrbitalElementType[]>,
-    required: true,
-  },
-  ringIndex: {
-    type: Number,
-    required: true,
-  },
-})
+const props = defineProps<{
+  ring: OrbitalElementShape[]
+  ringIndex: number
+}>()
 
-const {
-  rotationSpeed,
-  speedMultiplier,
-  glowRotationRatio,
-  rotationReversed,
-  rotationAlternate,
-  systemDiameter,
-  ringSpacing,
-  enableGlow,
-  ui,
-} = useOrbitalSystem()
+const orbitalSystem = useOrbitalSystem()
 
-const effectiveReversed =
-  rotationAlternate && props.ringIndex % 2 === 1
-    ? !rotationReversed
-    : rotationReversed
+const elementsPerRing = computed(() => props.ring.length)
+
+const ringReversed = computed(() =>
+  orbitalSystem.rotationAlternate && props.ringIndex % 2 === 1
+    ? !orbitalSystem.rotationReversed
+    : orbitalSystem.rotationReversed
+)
 
 const isHovered = ref(false)
-
 const animationState = computed(() => (isHovered.value ? 'paused' : 'running'))
 
 const rotationDuration = computed(
-  () => rotationSpeed + props.ringIndex * speedMultiplier
+  () => orbitalSystem.rotationSpeed + props.ringIndex * orbitalSystem.speedMultiplier
 )
 
-const elementRotationStyle = computed(() => ({
+const elementCounterRotationStyle = computed(() => ({
   animation: `leftHandRotation ${rotationDuration.value}s linear infinite normal none ${animationState.value}`,
 }))
 
@@ -51,11 +37,11 @@ const ringRotationStyle = computed(() => ({
 }))
 
 const glowRotationDuration = computed(
-  () => rotationDuration.value / glowRotationRatio
+  () => rotationDuration.value / orbitalSystem.glowRotationRatio
 )
 
-const ringStyle = computed(() => {
-  const size = systemDiameter - ringSpacing * props.ringIndex
+const ringContainerStyle = computed(() => {
+  const size = orbitalSystem.systemDiameter - orbitalSystem.ringSpacing * props.ringIndex
   return {
     width: `${size}px`,
     height: `${size}px`,
@@ -64,31 +50,29 @@ const ringStyle = computed(() => {
     transform: 'translate(-50%, -50%)',
   }
 })
-
-const countElements = computed(() => props.rings.length)
 </script>
 
 <template>
-  <div class="absolute" :style="ringStyle">
+  <div class="absolute" :style="ringContainerStyle">
     <RingBorder
-      :border-ui="ui.border"
-      :glow-ui="ui.glow"
-      :enable-glow="enableGlow"
+      :border-style="orbitalSystem.ui.border"
+      :glow-style="orbitalSystem.ui.glow"
+      :enable-glow="orbitalSystem.enableGlow"
       :rotation-duration="glowRotationDuration"
       :ring-index="ringIndex"
     />
     <div
       class="relative h-full w-full"
-      :style="effectiveReversed ? elementRotationStyle : ringRotationStyle"
+      :style="ringReversed ? elementCounterRotationStyle : ringRotationStyle"
     >
-      <template v-for="(element, index) in rings" :key="index">
+      <template v-for="(element, elementIndex) in ring" :key="elementIndex">
         <OrbitalWrapperElement
           v-model:is-hovered="isHovered"
-          :element-rotation-style="effectiveReversed ? ringRotationStyle : elementRotationStyle"
+          :element-counter-rotation-style="ringReversed ? ringRotationStyle : elementCounterRotationStyle"
           :element="element"
-          :index="index"
+          :element-index="elementIndex"
           :ring-index="ringIndex"
-          :count-elements="countElements"
+          :elements-per-ring="elementsPerRing"
         >
           <OrbitalElement v-bind="element" />
         </OrbitalWrapperElement>

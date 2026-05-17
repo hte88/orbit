@@ -1,38 +1,22 @@
 <script setup lang="ts">
-import { type PropType } from 'vue'
 import RingGlow from './RingGlow.vue'
-import type { GlowStyle } from '../types/orbit'
+import type { BorderStyle, GlowStyle } from '../types/orbit'
 
-defineProps({
-  borderUi: {
-    type: Object,
-    required: true,
-  },
-  enableGlow: {
-    type: Boolean,
-    default: true,
-  },
-  glowUi: {
-    type: Object as PropType<GlowStyle>,
-    required: true,
-  },
-  rotationDuration: {
-    type: Number,
-    required: true,
-  },
-  ringIndex: {
-    type: Number,
-    required: true,
-  },
-})
+defineProps<{
+  borderStyle: BorderStyle
+  glowStyle: GlowStyle
+  enableGlow: boolean
+  rotationDuration: number
+  ringIndex: number
+}>()
 </script>
 
 <template>
   <div>
-    <div class="absolute inset-0 rounded-full" :class="borderUi.base" />
+    <div class="absolute inset-0 rounded-full" :class="borderStyle.base" />
     <RingGlow
       v-if="enableGlow"
-      :glow-ui="glowUi"
+      :glow-style="glowStyle"
       :rotation-duration="rotationDuration"
       :ring-index="ringIndex"
     />

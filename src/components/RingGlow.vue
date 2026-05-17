@@ -1,44 +1,36 @@
 <script setup lang="ts">
-import { computed, type PropType } from 'vue'
+import { computed } from 'vue'
 import type { GlowStyle } from '../types/orbit'
 import { useOrbitalSystem } from '../composables/orbital'
 
-const props = defineProps({
-  glowUi: {
-    type: Object as PropType<GlowStyle>,
-    required: true,
-  },
-  rotationDuration: {
-    type: Number,
-    required: true,
-  },
-  ringIndex: {
-    type: Number,
-    required: true,
-  },
-})
+const props = defineProps<{
+  glowStyle: GlowStyle
+  rotationDuration: number
+  ringIndex: number
+}>()
 
-const { glowRotationReversed, rotationAlternate } = useOrbitalSystem()
+const orbitalSystem = useOrbitalSystem()
 
-const effectiveReversed =
-  rotationAlternate && props.ringIndex % 2 === 1
-    ? !glowRotationReversed
-    : glowRotationReversed
-
-const directionRotation = computed(() =>
-  effectiveReversed ? 'leftHandRotation' : 'rightHandRotation'
+const glowReversed = computed(() =>
+  orbitalSystem.rotationAlternate && props.ringIndex % 2 === 1
+    ? !orbitalSystem.glowRotationReversed
+    : orbitalSystem.glowRotationReversed
 )
 
-const glowStyle = computed(() => ({
-  animation: `${directionRotation.value} ${props.rotationDuration}s linear infinite normal`,
+const rotationDirection = computed(() =>
+  glowReversed.value ? 'leftHandRotation' : 'rightHandRotation'
+)
+
+const glowContainerStyle = computed(() => ({
+  animation: `${rotationDirection.value} ${props.rotationDuration}s linear infinite normal`,
   background: `
     linear-gradient(45deg,
       transparent 0%,
       transparent 35%,
-      ${props.glowUi.secondary} 40%,
-      ${props.glowUi.primary} 47%,
-      ${props.glowUi.primary} 53%,
-      ${props.glowUi.secondary} 60%,
+      ${props.glowStyle.secondary} 40%,
+      ${props.glowStyle.primary} 47%,
+      ${props.glowStyle.primary} 53%,
+      ${props.glowStyle.secondary} 60%,
       transparent 65%,
       transparent 100%
     ) border-box
@@ -52,5 +44,5 @@ const glowStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="absolute inset-0 rounded-full border-2 border-transparent" :style="glowStyle" />
+  <div class="absolute inset-0 rounded-full border-2 border-transparent" :style="glowContainerStyle" />
 </template>

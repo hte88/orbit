@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-interface LiveConfig {
+interface LiveConfiguration {
   systemDiameter: number
   ringSpacing: number
   elementDiameter: number
@@ -20,7 +20,7 @@ interface LiveConfig {
 }
 
 const props = defineProps<{
-  config: LiveConfig
+  config: LiveConfiguration
   mode: string
   ringsCount: number
   elementsCount: number
@@ -28,125 +28,127 @@ const props = defineProps<{
 
 type TokenKind = 'tag' | 'attr' | 'str' | 'num' | 'bool' | 'punct' | 'comment' | 'plain'
 type Token = { text: string; kind: TokenKind }
-type Line = Token[]
+type CodeLine = Token[]
 
-const t = (text: string, kind: TokenKind): Token => ({ text, kind })
+const token = (text: string, kind: TokenKind): Token => ({ text, kind })
 
-function escapeHtml(s: string): string {
-  return s
+function escapeHtml(source: string): string {
+  return source
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 }
 
-function attrLine(indent: string, name: string, value: Token): Line {
+function attributeLine(indentation: string, attributeName: string, attributeValue: Token): CodeLine {
   return [
-    t(indent, 'plain'),
-    t(name, 'attr'),
-    t('=', 'punct'),
-    t('"', 'punct'),
-    value,
-    t('"', 'punct'),
+    token(indentation, 'plain'),
+    token(attributeName, 'attr'),
+    token('=', 'punct'),
+    token('"', 'punct'),
+    attributeValue,
+    token('"', 'punct'),
   ]
 }
 
-function attrShorthand(indent: string, name: string, ref: string): Line {
+function attributeReferenceLine(indentation: string, attributeName: string, referenceName: string): CodeLine {
   return [
-    t(indent, 'plain'),
-    t(name, 'attr'),
-    t('=', 'punct'),
-    t('"', 'punct'),
-    t(ref, 'plain'),
-    t('"', 'punct'),
+    token(indentation, 'plain'),
+    token(attributeName, 'attr'),
+    token('=', 'punct'),
+    token('"', 'punct'),
+    token(referenceName, 'plain'),
+    token('"', 'punct'),
   ]
 }
 
-const lines = computed<Line[]>(() => {
-  const c = props.config
-  const I = '  '
-  const out: Line[] = []
+const codeLines = computed<CodeLine[]>(() => {
+  const configuration = props.config
+  const indentation = '  '
+  const lines: CodeLine[] = []
 
-  out.push([t('<', 'punct'), t('OrbitalSystem', 'tag')])
+  lines.push([token('<', 'punct'), token('OrbitalSystem', 'tag')])
 
-  out.push([
-    ...attrShorthand(I, ':rings', 'rings'),
-    t('  ', 'plain'),
-    t(`// ${props.ringsCount} anneau${props.ringsCount > 1 ? 'x' : ''} · ${props.elementsCount} él.`, 'comment'),
+  lines.push([
+    ...attributeReferenceLine(indentation, ':rings', 'rings'),
+    token('  ', 'plain'),
+    token(
+      `// ${props.ringsCount} anneau${props.ringsCount > 1 ? 'x' : ''} · ${props.elementsCount} él.`,
+      'comment'
+    ),
   ])
 
-  out.push(attrLine(I, ':system-diameter', t(String(c.systemDiameter), 'num')))
-  out.push(attrLine(I, ':ring-spacing', t(String(c.ringSpacing), 'num')))
-  out.push(attrLine(I, ':element-diameter', t(String(c.elementDiameter), 'num')))
-  out.push(attrLine(I, ':rotation-speed', t(String(c.rotationSpeed), 'num')))
-  out.push(attrLine(I, ':speed-multiplier', t(String(c.speedMultiplier), 'num')))
-  out.push(attrLine(I, ':glow-rotation-ratio', t(String(c.glowRotationRatio), 'num')))
-  out.push(attrLine(I, ':enable-glow', t(String(c.enableGlow), 'bool')))
-  out.push(attrLine(I, ':rotation-reversed', t(String(c.rotationReversed), 'bool')))
-  out.push(attrLine(I, ':glow-rotation-reversed', t(String(c.glowRotationReversed), 'bool')))
-  out.push(attrLine(I, ':rotation-alternate', t(String(c.rotationAlternate), 'bool')))
-  out.push(attrShorthand(I, ':ui', 'ui'))
+  lines.push(attributeLine(indentation, ':system-diameter', token(String(configuration.systemDiameter), 'num')))
+  lines.push(attributeLine(indentation, ':ring-spacing', token(String(configuration.ringSpacing), 'num')))
+  lines.push(attributeLine(indentation, ':element-diameter', token(String(configuration.elementDiameter), 'num')))
+  lines.push(attributeLine(indentation, ':rotation-speed', token(String(configuration.rotationSpeed), 'num')))
+  lines.push(attributeLine(indentation, ':speed-multiplier', token(String(configuration.speedMultiplier), 'num')))
+  lines.push(attributeLine(indentation, ':glow-rotation-ratio', token(String(configuration.glowRotationRatio), 'num')))
+  lines.push(attributeLine(indentation, ':enable-glow', token(String(configuration.enableGlow), 'bool')))
+  lines.push(attributeLine(indentation, ':rotation-reversed', token(String(configuration.rotationReversed), 'bool')))
+  lines.push(attributeLine(indentation, ':glow-rotation-reversed', token(String(configuration.glowRotationReversed), 'bool')))
+  lines.push(attributeLine(indentation, ':rotation-alternate', token(String(configuration.rotationAlternate), 'bool')))
+  lines.push(attributeReferenceLine(indentation, ':ui', 'ui'))
 
-  if (c.centerEnabled) {
-    out.push(attrShorthand(I, ':center-element', 'centerElement'))
-    out.push(attrLine(I, ':center-diameter', t(String(c.centerDiameter), 'num')))
+  if (configuration.centerEnabled) {
+    lines.push(attributeReferenceLine(indentation, ':center-element', 'centerElement'))
+    lines.push(attributeLine(indentation, ':center-diameter', token(String(configuration.centerDiameter), 'num')))
   }
 
-  out.push([t('/>', 'punct')])
+  lines.push([token('/>', 'punct')])
 
-  // Blank line + companion `ui` constant snippet so the snippet is self-contained
-  out.push([])
-  out.push([t('// dans <script setup>', 'comment')])
-  out.push([
-    t('const', 'attr'),
-    t(' ui ', 'plain'),
-    t('=', 'punct'),
-    t(' {', 'punct'),
+  lines.push([])
+  lines.push([token('// dans <script setup>', 'comment')])
+  lines.push([
+    token('const', 'attr'),
+    token(' ui ', 'plain'),
+    token('=', 'punct'),
+    token(' {', 'punct'),
   ])
-  out.push([
-    t(I, 'plain'),
-    t('glow', 'attr'),
-    t(': { ', 'punct'),
-    t('primary', 'attr'),
-    t(': ', 'punct'),
-    t(`'${c.glowPrimary}'`, 'str'),
-    t(', ', 'punct'),
-    t('secondary', 'attr'),
-    t(': ', 'punct'),
-    t(`'${c.glowSecondary}'`, 'str'),
-    t(' },', 'punct'),
+  lines.push([
+    token(indentation, 'plain'),
+    token('glow', 'attr'),
+    token(': { ', 'punct'),
+    token('primary', 'attr'),
+    token(': ', 'punct'),
+    token(`'${configuration.glowPrimary}'`, 'str'),
+    token(', ', 'punct'),
+    token('secondary', 'attr'),
+    token(': ', 'punct'),
+    token(`'${configuration.glowSecondary}'`, 'str'),
+    token(' },', 'punct'),
   ])
-  out.push([t('}', 'punct')])
+  lines.push([token('}', 'punct')])
 
-  return out
+  return lines
 })
 
-const html = computed(() =>
-  lines.value
+const highlightedHtml = computed(() =>
+  codeLines.value
     .map(line =>
       line.length === 0
         ? ''
         : line
-            .map(tok =>
-              tok.kind === 'plain'
-                ? escapeHtml(tok.text)
-                : `<span class="tk-${tok.kind}">${escapeHtml(tok.text)}</span>`
+            .map(currentToken =>
+              currentToken.kind === 'plain'
+                ? escapeHtml(currentToken.text)
+                : `<span class="tk-${currentToken.kind}">${escapeHtml(currentToken.text)}</span>`
             )
             .join('')
     )
     .join('\n')
 )
 
-const plain = computed(() =>
-  lines.value.map(line => line.map(tok => tok.text).join('')).join('\n')
+const plainText = computed(() =>
+  codeLines.value.map(line => line.map(currentToken => currentToken.text).join('')).join('\n')
 )
 
 const copied = ref(false)
 const copyError = ref(false)
 
-async function copy() {
+async function copyToClipboard() {
   copyError.value = false
   try {
-    await navigator.clipboard.writeText(plain.value)
+    await navigator.clipboard.writeText(plainText.value)
     copied.value = true
     setTimeout(() => (copied.value = false), 1400)
   } catch {
@@ -179,14 +181,14 @@ async function copy() {
       <button
         type="button"
         class="text-[11px] font-mono text-[var(--color-ink-300)] hover:text-white transition-colors px-2.5 py-1 rounded-md border border-white/5 hover:border-white/10 hover:bg-white/5 shrink-0"
-        @click="copy"
+        @click="copyToClipboard"
       >
         {{ copied ? '✓ Copié' : copyError ? '✕ Erreur' : 'Copier' }}
       </button>
     </header>
     <pre
       class="overflow-x-auto scroll-hidden p-5 text-[12.5px] leading-[1.7] font-mono text-[var(--color-ink-200)]"
-      v-html="html"
+      v-html="highlightedHtml"
     />
   </div>
 </template>

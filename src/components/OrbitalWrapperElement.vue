@@ -1,76 +1,57 @@
 <script setup lang="ts">
-import { type PropType } from 'vue'
+import { computed, type StyleValue } from 'vue'
 import type { OrbitalElement } from '../types/orbit'
 import { useOrbitalSystem } from '../composables/orbital'
 
-const isHovered = defineModel('is-hovered')
+const isHovered = defineModel<boolean>('is-hovered')
 
-const props = defineProps({
-  element: {
-    type: Object as PropType<OrbitalElement>,
-    required: true,
-  },
-  elementRotationStyle: {
-    type: Object,
-    required: true,
-  },
-  ringIndex: {
-    type: Number,
-    required: true,
-  },
-  index: {
-    type: Number,
-    required: true,
-  },
-  countElements: {
-    type: Number,
-    required: true,
-  },
-})
+const props = defineProps<{
+  element: OrbitalElement
+  elementCounterRotationStyle: StyleValue
+  ringIndex: number
+  elementIndex: number
+  elementsPerRing: number
+}>()
 
-const { systemDiameter, ringSpacing, elementDiameter, ui } = useOrbitalSystem()
+const orbitalSystem = useOrbitalSystem()
 
-function getElementStyle(index: number, totalElements: number) {
-  const radius = (systemDiameter - ringSpacing * props.ringIndex) / 2
-  const angle = (2 * Math.PI * index) / totalElements
-  const x = radius * Math.cos(angle)
-  const y = radius * Math.sin(angle)
+const elementPositionStyle = computed(() => {
+  const ringRadius =
+    (orbitalSystem.systemDiameter - orbitalSystem.ringSpacing * props.ringIndex) / 2
+  const angle = (2 * Math.PI * props.elementIndex) / props.elementsPerRing
+  const offsetX = ringRadius * Math.cos(angle)
+  const offsetY = ringRadius * Math.sin(angle)
 
   return {
     left: '50%',
     top: '50%',
-    transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
-    height: `${elementDiameter}px`,
-    width: `${elementDiameter}px`,
+    transform: `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`,
+    height: `${orbitalSystem.elementDiameter}px`,
+    width: `${orbitalSystem.elementDiameter}px`,
   }
-}
+})
 
-function getElementBorderClass(element: OrbitalElement) {
-  return element.style?.border || ui.element?.border
-}
+const elementBorderClass = computed(
+  () => props.element.style?.border || orbitalSystem.ui.element?.border
+)
 
-function handleCallback(element: OrbitalElement) {
-  if (!element.callback) return
-  if (typeof element.callback === 'function') {
-    element.callback()
-    return
-  }
-  console.warn('Orbital: callback is neither a function !')
+function invokeElementCallback() {
+  props.element.callback?.()
 }
 </script>
 
 <template>
   <div
     class="absolute flex cursor-pointer items-center justify-center rounded-full transition-all duration-300"
-    :class="[ui.background, getElementBorderClass(element)]"
-    :style="getElementStyle(index, countElements)"
+    :class="[orbitalSystem.ui.background, elementBorderClass]"
+    :style="elementPositionStyle"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
-    @click="handleCallback(element)"
+    @click="invokeElementCallback"
   >
     <div
       class="origin-center h-full w-full flex justify-center items-center"
-      :style="elementRotationStyle"
+      :style="elementCounterRotationStyle"
     >
       <slot />
     </div>
